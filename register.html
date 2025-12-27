@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Criar Conta – FocoVivo</title>
+    <meta name="description" content="Crie sua conta gratuita no FocoVivo e comece a melhorar seu foco hoje." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles/index.css" />
+    <link rel="stylesheet" href="styles/auth.css" />
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-container">
+        <div class="auth-card card-glass animate-fade-in-up">
+            <a href="index.html" class="logo">🌿 FocoVivo</a>
+
+            <h1>Crie sua conta</h1>
+            <p>Comece gratuitamente. Sem cartão de crédito.</p>
+
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="name">Nome</label>
+                    <input type="text" id="name" name="name" placeholder="Seu nome" required autocomplete="name" />
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" placeholder="seu@email.com" required
+                        autocomplete="email" />
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" placeholder="Mínimo 6 caracteres" required
+                        minlength="6" autocomplete="new-password" />
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirmar Senha</label>
+                    <input type="password" id="confirm-password" name="confirm-password" placeholder="Repita a senha"
+                        required minlength="6" autocomplete="new-password" />
+                </div>
+
+                <div class="form-checkbox">
+                    <input type="checkbox" id="terms" name="terms" required />
+                    <label for="terms">Concordo com os <a href="#">Termos de Uso</a> e <a href="#">Política de
+                            Privacidade</a></label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+                    <span class="btn-text">Criar Conta Grátis</span>
+                    <span class="btn-loader" style="display:none;">⏳</span>
+                </button>
+
+                <div class="auth-error" id="auth-error" style="display:none;"></div>
+            </form>
+
+            <div class="auth-divider">
+                <span>ou</span>
+            </div>
+
+            <p class="auth-switch">
+                Já tem conta? <a href="login.html">Fazer login</a>
+            </p>
+        </div>
+
+        <div class="auth-decoration">
+            <div class="decoration-circle circle-1"></div>
+            <div class="decoration-circle circle-2"></div>
+            <div class="decoration-circle circle-3"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="scripts/firebase-config.js"></script>
+    <script src="scripts/auth.js"></script>
+
+    <script>
+        // Check if already logged in
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                window.location.href = 'app.html';
+            }
+        });
+
+        // Register form handler
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const submitBtn = document.getElementById('submit-btn');
+            const errorDiv = document.getElementById('auth-error');
+
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'As senhas não coincidem.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Show loading
+            submitBtn.disabled = true;
+            submitBtn.querySelector('.btn-text').style.display = 'none';
+            submitBtn.querySelector('.btn-loader').style.display = 'inline';
+            errorDiv.style.display = 'none';
+
+            const result = await registerUser(email, password, name);
+
+            if (result.success) {
+                window.location.href = 'app.html';
+            } else {
+                errorDiv.textContent = result.error;
+                errorDiv.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.querySelector('.btn-text').style.display = 'inline';
+                submitBtn.querySelector('.btn-loader').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>

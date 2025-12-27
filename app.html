@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard – FocoVivo</title>
+    <meta name="description" content="Seu painel de produtividade e bem-estar." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles/index.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="app-page">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="logo">🌿 FocoVivo</a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-view="timer">
+                <span class="nav-icon">⏱️</span>
+                <span class="nav-label">Timer</span>
+            </a>
+            <a href="#" class="nav-item" data-view="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-view="mood">
+                <span class="nav-icon">🧘</span>
+                <span class="nav-label">Bem-estar</span>
+            </a>
+            <a href="#" class="nav-item" data-view="achievements">
+                <span class="nav-icon">🏆</span>
+                <span class="nav-label">Conquistas</span>
+            </a>
+            <a href="#" class="nav-item" data-view="team">
+                <span class="nav-icon">👥</span>
+                <span class="nav-label">Time</span>
+            </a>
+            <a href="#" class="nav-item" data-view="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Configurações</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info" id="user-info">
+                <div class="user-avatar">👤</div>
+                <div class="user-details">
+                    <span class="user-name" id="user-name">Carregando...</span>
+                    <span class="user-level" id="user-level">Nível 1</span>
+                </div>
+            </div>
+            <button class="btn-logout" id="logout-btn" title="Sair">🚪</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="app-header">
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle">☰</button>
+            <div class="header-stats">
+                <div class="stat-mini">
+                    <span class="stat-icon">🔥</span>
+                    <span class="stat-value" id="header-streak">0</span>
+                    <span class="stat-label">dias</span>
+                </div>
+                <div class="stat-mini">
+                    <span class="stat-icon">⭐</span>
+                    <span class="stat-value" id="header-xp">0</span>
+                    <span class="stat-label">XP</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Views Container -->
+        <div class="views-container">
+
+            <!-- Timer View -->
+            <section class="view active" id="view-timer">
+                <div class="timer-container">
+                    <div class="timer-modes">
+                        <button class="timer-mode active" data-mode="focus">Foco</button>
+                        <button class="timer-mode" data-mode="shortBreak">Pausa Curta</button>
+                        <button class="timer-mode" data-mode="longBreak">Pausa Longa</button>
+                    </div>
+
+                    <div class="timer-display">
+                        <svg class="timer-ring" viewBox="0 0 200 200">
+                            <circle class="timer-ring-bg" cx="100" cy="100" r="90" />
+                            <circle class="timer-ring-progress" cx="100" cy="100" r="90" id="timer-progress" />
+                        </svg>
+                        <div class="timer-time" id="timer-time">25:00</div>
+                        <div class="timer-label" id="timer-label">Hora de focar! 🎯</div>
+                    </div>
+
+                    <div class="timer-controls">
+                        <button class="btn btn-primary btn-lg" id="timer-start">▶️ Iniciar</button>
+                        <button class="btn btn-secondary" id="timer-reset" style="display:none;">🔄 Resetar</button>
+                    </div>
+
+                    <div class="session-counter">
+                        <span id="session-count">0</span> / <span id="sessions-goal">4</span> sessões hoje
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="quick-stats">
+                    <div class="quick-stat card">
+                        <span class="quick-stat-icon">⏱️</span>
+                        <span class="quick-stat-value" id="today-focus">0</span>
+                        <span class="quick-stat-label">min de foco hoje</span>
+                    </div>
+                    <div class="quick-stat card">
+                        <span class="quick-stat-icon">✅</span>
+                        <span class="quick-stat-value" id="today-sessions">0</span>
+                        <span class="quick-stat-label">sessões completas</span>
+                    </div>
+                    <div class="quick-stat card">
+                        <span class="quick-stat-icon">🏆</span>
+                        <span class="quick-stat-value" id="next-achievement">--</span>
+                        <span class="quick-stat-label">próxima conquista</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard View -->
+            <section class="view" id="view-dashboard">
+                <h2>📊 Dashboard</h2>
+                <p class="view-subtitle">Seu progresso de foco e bem-estar</p>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card card">
+                        <h4>Foco Semanal</h4>
+                        <canvas id="chart-weekly-focus"></canvas>
+                    </div>
+                    <div class="dashboard-card card">
+                        <h4>Humor nos Últimos 7 Dias</h4>
+                        <canvas id="chart-mood-trend"></canvas>
+                    </div>
+                    <div class="dashboard-card card stats-card">
+                        <h4>Estatísticas Gerais</h4>
+                        <div class="stats-list">
+                            <div class="stats-item">
+                                <span class="stats-label">Total de Foco</span>
+                                <span class="stats-value" id="total-focus-hours">0h</span>
+                            </div>
+                            <div class="stats-item">
+                                <span class="stats-label">Sessões Completas</span>
+                                <span class="stats-value" id="total-sessions">0</span>
+                            </div>
+                            <div class="stats-item">
+                                <span class="stats-label">Maior Streak</span>
+                                <span class="stats-value" id="best-streak">0 dias</span>
+                            </div>
+                            <div class="stats-item">
+                                <span class="stats-label">Conquistas</span>
+                                <span class="stats-value" id="total-achievements">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-card card">
+                        <h4>Relatório Semanal</h4>
+                        <div class="weekly-report" id="weekly-report">
+                            <p class="report-summary">Carregando...</p>
+                            <button class="btn btn-secondary btn-sm" id="download-report">📥 Baixar PDF</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mood View -->
+            <section class="view" id="view-mood">
+                <h2>🧘 Bem-estar</h2>
+                <p class="view-subtitle">Como você está se sentindo hoje?</p>
+
+                <div class="mood-checkin card">
+                    <h4>Check-in de Hoje</h4>
+                    <div class="mood-selector">
+                        <button class="mood-btn" data-mood="1" title="Muito mal">😫</button>
+                        <button class="mood-btn" data-mood="2" title="Mal">😔</button>
+                        <button class="mood-btn" data-mood="3" title="Neutro">😐</button>
+                        <button class="mood-btn" data-mood="4" title="Bem">😊</button>
+                        <button class="mood-btn" data-mood="5" title="Muito bem">😄</button>
+                    </div>
+
+                    <div class="energy-selector">
+                        <label>Nível de Energia</label>
+                        <input type="range" min="1" max="5" value="3" id="energy-slider" />
+                        <div class="energy-labels">
+                            <span>Baixa</span>
+                            <span>Alta</span>
+                        </div>
+                    </div>
+
+                    <div class="mood-notes">
+                        <label for="mood-notes-input">Notas (opcional)</label>
+                        <textarea id="mood-notes-input"
+                            placeholder="Como foi seu dia? Como você está se sentindo?"></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" id="save-mood">💾 Salvar Check-in</button>
+                    <div class="mood-saved" id="mood-saved" style="display:none;">✅ Check-in salvo!</div>
+                </div>
+
+                <div class="mood-history">
+                    <h4>Histórico Recente</h4>
+                    <div class="mood-history-list" id="mood-history-list">
+                        <p class="empty-state">Nenhum check-in registrado ainda.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Achievements View -->
+            <section class="view" id="view-achievements">
+                <h2>🏆 Conquistas</h2>
+                <p class="view-subtitle">Celebre seu progresso!</p>
+
+                <div class="level-progress card">
+                    <div class="level-info">
+                        <span class="level-current">Nível <span id="current-level">1</span></span>
+                        <span class="level-xp"><span id="current-xp">0</span> / <span id="xp-needed">100</span>
+                            XP</span>
+                    </div>
+                    <div class="level-bar">
+                        <div class="level-bar-fill" id="level-bar-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="achievements-grid" id="achievements-grid">
+                    <!-- Achievements will be populated by JS -->
+                </div>
+            </section>
+
+            <!-- Team View -->
+            <section class="view" id="view-team">
+                <h2>👥 Time</h2>
+                <p class="view-subtitle">Colabore com sua equipe</p>
+
+                <div class="team-status" id="team-status">
+                    <!-- No team -->
+                    <div class="no-team card" id="no-team">
+                        <h4>Você ainda não faz parte de um time</h4>
+                        <p>Crie um time ou entre com um código de convite.</p>
+                        <div class="team-actions">
+                            <button class="btn btn-primary" id="create-team-btn">➕ Criar Time</button>
+                            <button class="btn btn-secondary" id="join-team-btn">🔗 Entrar com Código</button>
+                        </div>
+                    </div>
+
+                    <!-- Has team -->
+                    <div class="has-team" id="has-team" style="display:none;">
+                        <div class="team-header card">
+                            <h3 id="team-name">Meu Time</h3>
+                            <p>Código de convite: <code id="team-code">ABC123</code></p>
+                        </div>
+
+                        <div class="team-members card">
+                            <h4>Membros</h4>
+                            <div class="members-list" id="members-list"></div>
+                        </div>
+
+                        <div class="team-stats card" id="team-admin-panel" style="display:none;">
+                            <h4>Estatísticas do Time</h4>
+                            <div class="team-stats-grid">
+                                <div class="team-stat">
+                                    <span class="team-stat-value" id="team-total-focus">0h</span>
+                                    <span class="team-stat-label">Foco Total (semana)</span>
+                                </div>
+                                <div class="team-stat">
+                                    <span class="team-stat-value" id="team-avg-mood">--</span>
+                                    <span class="team-stat-label">Humor Médio</span>
+                                </div>
+                                <div class="team-stat">
+                                    <span class="team-stat-value" id="team-active-members">0</span>
+                                    <span class="team-stat-label">Membros Ativos</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-secondary" id="leave-team-btn">🚪 Sair do Time</button>
+                    </div>
+                </div>
+
+                <!-- Create Team Modal -->
+                <div class="modal" id="create-team-modal">
+                    <div class="modal-content card">
+                        <h4>Criar Novo Time</h4>
+                        <div class="form-group">
+                            <label for="new-team-name">Nome do Time</label>
+                            <input type="text" id="new-team-name" placeholder="Ex: Minha Startup" required />
+                        </div>
+                        <div class="modal-actions">
+                            <button class="btn btn-secondary" id="cancel-create-team">Cancelar</button>
+                            <button class="btn btn-primary" id="confirm-create-team">Criar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Join Team Modal -->
+                <div class="modal" id="join-team-modal">
+                    <div class="modal-content card">
+                        <h4>Entrar em um Time</h4>
+                        <div class="form-group">
+                            <label for="join-team-code">Código de Convite</label>
+                            <input type="text" id="join-team-code" placeholder="Ex: ABC123" required />
+                        </div>
+                        <div class="modal-actions">
+                            <button class="btn btn-secondary" id="cancel-join-team">Cancelar</button>
+                            <button class="btn btn-primary" id="confirm-join-team">Entrar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section class="view" id="view-settings">
+                <h2>⚙️ Configurações</h2>
+                <p class="view-subtitle">Personalize sua experiência</p>
+
+                <div class="settings-section card">
+                    <h4>⏱️ Timer Pomodoro</h4>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="setting-focus">Duração do Foco (min)</label>
+                            <input type="number" id="setting-focus" value="25" min="1" max="120" />
+                        </div>
+                        <div class="setting-item">
+                            <label for="setting-short-break">Pausa Curta (min)</label>
+                            <input type="number" id="setting-short-break" value="5" min="1" max="30" />
+                        </div>
+                        <div class="setting-item">
+                            <label for="setting-long-break">Pausa Longa (min)</label>
+                            <input type="number" id="setting-long-break" value="15" min="1" max="60" />
+                        </div>
+                        <div class="setting-item">
+                            <label for="setting-sessions">Sessões até Pausa Longa</label>
+                            <input type="number" id="setting-sessions" value="4" min="1" max="10" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section card">
+                    <h4>🔔 Notificações</h4>
+                    <div class="settings-grid">
+                        <div class="setting-item toggle">
+                            <label for="setting-sound">Som ao finalizar</label>
+                            <input type="checkbox" id="setting-sound" checked />
+                        </div>
+                        <div class="setting-item toggle">
+                            <label for="setting-notifications">Notificações do navegador</label>
+                            <input type="checkbox" id="setting-notifications" checked />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section card">
+                    <h4>🎨 Aparência</h4>
+                    <div class="settings-grid">
+                        <div class="setting-item toggle">
+                            <label for="setting-dark-mode">Modo Escuro</label>
+                            <input type="checkbox" id="setting-dark-mode" />
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="save-settings">💾 Salvar Configurações</button>
+                <div class="settings-saved" id="settings-saved" style="display:none;">✅ Configurações salvas!</div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Notification Sound -->
+    <audio id="notification-sound" src="assets/notification.mp3" preload="auto"></audio>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <!-- App Scripts -->
+    <script src="scripts/firebase-config.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/pomodoro.js"></script>
+    <script src="scripts/gamification.js"></script>
+    <script src="scripts/mood.js"></script>
+    <script src="scripts/dashboard.js"></script>
+    <script src="scripts/teams.js"></script>
+    <script src="scripts/app.js"></script>
+</body>
+
+</html>
